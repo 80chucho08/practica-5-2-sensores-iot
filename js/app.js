@@ -370,16 +370,22 @@ function refreshHold() {
 function armar() {
   if (app.holding) return;
   app.holding = true;
-  if (controller.getState().mode === STATES.ERROR) { ui.log('En ERROR: rearme manual obligatorio.', 'warn'); return; }
+  if (controller.getState().mode === STATES.ERROR) { noArmar('En ERROR: rearme manual obligatorio.'); return; }
   const s = sensorReady();
-  if (s) { ui.log(s, 'warn'); return; }
+  if (s) { noArmar(s); return; }
   if ($('chk-local').checked) {
     if (controller.start(STATES.LOCAL, localSender)) ui.log('Habilitación mantenida: modo LOCAL. Lleva el teléfono a neutral.', 'ok');
     return;
   }
   const motivo = realReady();
-  if (motivo) { ui.log(motivo, 'warn'); return; }
+  if (motivo) { noArmar(motivo); return; }
   if (controller.start(STATES.ARMADO, restSender)) ui.log(`Habilitación mantenida: envío REAL a la unidad ${app.vehicleId}. Lleva el teléfono a neutral.`, 'warn');
+}
+/** No se pudo armar: se avisa en el propio botón (la consola queda lejos en el teléfono). */
+function noArmar(motivo) {
+  ui.log(`No se armó: ${motivo}`, 'warn');
+  ui.setValue('hold-hint', motivo);
+  ui.nudgeHold();
 }
 function soltar(motivo = 'habilitación soltada') {
   if (!app.holding) return;
@@ -391,13 +397,16 @@ function soltar(motivo = 'habilitación soltada') {
 
 const btnHold = $('btn-hold');
 btnHold.addEventListener('pointerdown', (ev) => {
-  if (btnHold.disabled) return;
+  if (ev.pointerType === 'mouse' && ev.button !== 0) return;
   ev.preventDefault();
   try { btnHold.setPointerCapture(ev.pointerId); } catch { /* */ }
   armar();
 });
 for (const tipo of ['pointerup', 'pointercancel', 'lostpointercapture']) btnHold.addEventListener(tipo, () => soltar());
 btnHold.addEventListener('contextmenu', (ev) => ev.preventDefault());
+// Evita que la pulsación larga seleccione texto o abra el menú del navegador (iOS/Android).
+btnHold.addEventListener('touchstart', (ev) => ev.preventDefault(), { passive: false });
+document.addEventListener('selectstart', (ev) => { if (app.holding) ev.preventDefault(); });
 btnHold.addEventListener('keydown', (ev) => {
   if ((ev.key === ' ' || ev.key === 'Enter') && !ev.repeat) { ev.preventDefault(); armar(); }
 });

@@ -52,13 +52,23 @@ export function createUi() {
       el.dataset.level = level;
       el.querySelector('b').textContent = text;
     },
+    // El botón NUNCA se deshabilita: un botón `disabled` no recibe el toque y el navegador lo trata
+    // como pulsación larga sobre el texto de atrás. Si falta algo, se indica con aria-disabled y la pista.
     setHold({ enabled, holding, reason }) {
       const b = $('btn-hold');
-      b.disabled = !enabled;
+      b.setAttribute('aria-disabled', String(!enabled));
       b.classList.toggle('holding', holding);
       b.setAttribute('aria-pressed', String(holding));
-      b.textContent = holding ? 'Habilitado: suelta para detener' : 'Mantener para mover';
+      b.querySelector('.hold-label').textContent = holding ? 'HABILITADO · suelta para detener' : 'Mantener para mover';
+      $('hold-hint').textContent = reason;
       $('txt-arm').textContent = reason;
+      document.body.classList.toggle('holding', holding);
+    },
+    /** Sacude el botón para indicar que no se pudo armar. */
+    nudgeHold() {
+      const b = $('btn-hold');
+      b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
+      navigator.vibrate?.(80);
     },
     renderTouchButtons(items, onPress) {
       const box = $('touch-buttons');

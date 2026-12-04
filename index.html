@@ -217,8 +217,9 @@
   <!-- Barra fija: habilitación mantenida + DETENER (alcanzables con el pulgar) -->
   <div class="action-bar" role="group" aria-label="Habilitación y DETENER">
     <div class="container-xl d-flex gap-2">
-      <button id="btn-hold" type="button" class="btn btn-hold flex-grow-1" aria-describedby="txt-arm" disabled>
-        Mantener para mover
+      <button id="btn-hold" type="button" class="btn btn-hold flex-grow-1" aria-describedby="txt-arm" aria-disabled="true">
+        <span class="hold-label">Mantener para mover</span>
+        <span class="hold-hint" id="hold-hint">Activa los sensores y calibra</span>
       </button>
       <button id="btn-stop" type="button" class="btn btn-danger btn-stop" aria-keyshortcuts="Escape">DETENER</button>
     </div>
