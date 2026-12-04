@@ -8,7 +8,7 @@
   --danger: #ff4d5e;
   --muted: #9fb0c0;
   --focus: #ffd166;
-  --bar-h: 112px;
+  --bar-h: 160px;
 }
 
 body {
@@ -126,6 +126,15 @@ body {
   padding: 0.55rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
   max-width: min(100% - 16px, 720px);
 }
+/* Mecanismos táctiles en la barra: se tocan con el segundo pulgar mientras el primero mantiene la habilitación. */
+.touch-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; margin-bottom: 0.45rem; }
+.touch-row .btn {
+  min-height: 42px; padding: 0.2rem 0.25rem; font-size: 0.72rem; font-weight: 700; line-height: 1.1;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.touch-row .btn[aria-disabled="true"] { opacity: 0.45; }
+.touch-row .btn.pulsado { background: var(--accent-2); color: #000; }
 .btn-hold, .btn-stop { font-weight: 800; font-size: 1.05rem; border-radius: 0.9rem; }
 .btn-hold {
   min-height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem;

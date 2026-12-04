@@ -158,8 +158,8 @@
               <dt>Sacudida</dt><dd id="v-shake">Sin calibrar</dd>
             </dl>
             <h3 class="sub-title">Mecanismos restantes (táctil)</h3>
-            <div class="d-flex flex-wrap gap-2" id="touch-buttons"></div>
-            <p class="small text-body-secondary mt-2 mb-2">Funcionan solo con la habilitación mantenida y sin movimiento activo.</p>
+            <p class="small text-body-secondary mb-2">Luz, sonido, velocidad ×2 y control ON/OFF están en la barra inferior: mantén
+              “Mantener para mover” con un pulgar y tócalos con el otro (sin movimiento activo).</p>
             <div id="caja-error" class="error-box" role="alert" hidden>
               <p class="mb-1"><b>¿Por qué ERROR?</b> <span id="txt-error"></span></p>
               <p class="mb-0 small" id="txt-error-accion"></p>
@@ -220,13 +220,16 @@
   </main>
 
   <!-- Barra fija: habilitación mantenida + DETENER (alcanzables con el pulgar) -->
-  <div class="action-bar" role="group" aria-label="Habilitación y DETENER">
-    <div class="container-xl d-flex gap-2">
+  <div class="action-bar" role="group" aria-label="Habilitación, mecanismos y DETENER">
+    <div class="container-xl">
+      <div class="touch-row" id="touch-buttons" role="group" aria-label="Mecanismos restantes (táctil)"></div>
+      <div class="d-flex gap-2">
       <button id="btn-hold" type="button" class="btn btn-hold flex-grow-1" aria-describedby="txt-arm" aria-disabled="true">
         <span class="hold-label">Mantener para mover</span>
         <span class="hold-hint" id="hold-hint">Activa los sensores y calibra</span>
       </button>
       <button id="btn-stop" type="button" class="btn btn-danger btn-stop" aria-keyshortcuts="Escape">DETENER</button>
+      </div>
     </div>
   </div>
 </body>

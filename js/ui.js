@@ -77,13 +77,26 @@ export function createUi() {
         b.type = 'button'; b.className = 'btn btn-sm btn-outline-light';
         b.textContent = `${etiqueta} · ${codigo}`;
         b.dataset.symbol = symbol;
-        b.addEventListener('click', () => onPress(symbol));
+        b.setAttribute('aria-disabled', 'true');
+        // pointerdown (no click): el navegador móvil no genera `click` para un segundo dedo mientras
+        // otro sigue en la pantalla (el de la habilitación). Un pointerdown llega por cada dedo.
+        b.addEventListener('pointerdown', (ev) => {
+          if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+          ev.preventDefault();
+          b.classList.add('pulsado'); setTimeout(() => b.classList.remove('pulsado'), 180);
+          onPress(symbol);
+        });
+        b.addEventListener('touchstart', (ev) => ev.preventDefault(), { passive: false });
+        b.addEventListener('contextmenu', (ev) => ev.preventDefault());
+        // Teclado (Enter/Espacio) genera click con detail 0; los toques ya se atendieron en pointerdown.
+        b.addEventListener('click', (ev) => { if (ev.detail === 0) onPress(symbol); });
         return b;
       }));
     },
     setTouchEnabled(enabled, available = null) {
+      // aria-disabled (no `disabled`): un botón deshabilitado no recibe el toque. press() ya rechaza si no procede.
       for (const b of $('touch-buttons').querySelectorAll('button')) {
-        b.disabled = !enabled || (available !== null && !available.has(b.dataset.symbol));
+        b.setAttribute('aria-disabled', String(!enabled || (available !== null && !available.has(b.dataset.symbol))));
       }
     },
     setCalibration(text, level = 'info') {

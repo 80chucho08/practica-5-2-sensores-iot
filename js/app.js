@@ -465,7 +465,14 @@ $('chk-local').addEventListener('change', () => {
 });
 
 // Botones táctiles (mecanismos restantes del catálogo)
-ui.renderTouchButtons(TOUCH_SYMBOLS.map((s) => ({ symbol: s, ...SYMBOLS[s] })), (symbol) => controller.press(symbol));
+ui.renderTouchButtons(TOUCH_SYMBOLS.map((s) => ({ symbol: s, ...SYMBOLS[s] })), (symbol) => {
+  if (controller.press(symbol)) return;
+  // No se envió: se avisa en el propio botón de habilitación (la consola queda lejos en el teléfono).
+  const { mode, activeSymbol } = controller.getState();
+  const armed = mode === STATES.LOCAL || mode === STATES.ARMADO;
+  ui.setValue('hold-hint', !armed ? `Para ${SYMBOLS[symbol].etiqueta}: mantén presionado este botón` : activeSymbol ? 'Vuelve a neutral antes de usar los botones' : 'Espera a que termine la orden en curso');
+  ui.nudgeHold();
+});
 
 // ===== DETENER: botón y tecla Escape (prioridad inmediata) =====
 async function detener(origen) {
