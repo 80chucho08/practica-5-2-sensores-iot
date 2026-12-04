@@ -1,7 +1,11 @@
 # Pruebas funcionales A–E
 
 Hardware desconectado en todas. Cliente WSS independiente: Postman → New → WebSocket →
-`wss://vehiculo-iot-itp.duckdns.org/ws/vehiculos/{id}?ticket=…` (ticket de `POST /api/ws/ticket` con el Bearer).
+`wss://vehiculo-iot-itp.duckdns.org/ws/vehiculos/{id}?ticket=…&recibir_comandos=1` (ticket de `POST /api/ws/ticket`
+con el Bearer). **Sin ESP conectado, `recibir_comandos=1` es obligatorio**: la API solo entrega los comandos a
+observadores receptores; si no hay ninguno responde 409 “No hay un dispositivo WebSocket conectado” y la app pasa a
+ERROR. El backend revalida cada 15 s la sesión de cada observador: si el token con el que se pidió el ticket vence
+(30 min) o se cierra, Postman se desconecta con 4403.
 
 **Teléfono:** _modelo / SO / navegador / permisos concedidos_ — **pendiente de registrar.**
 

@@ -265,6 +265,7 @@ controller.on((e) => {
         ui.setValue('v-http', describeResponse(e.response));
         ui.log(`Aceptado ${e.symbol}: ${describeResponse(e.response)}${latencia()}`, 'ok');
       } else {
+        app.lastError = e.error;
         ui.setValue('v-http', `Error: ${e.error?.message ?? e.error}`);
         ui.log(`Rechazado ${e.symbol}: ${e.error?.message ?? e.error}`, 'err');
       }
@@ -284,12 +285,47 @@ controller.on((e) => {
       ui.log(`DETENER aceptado: ${describeResponse(e.response)}${latencia()}`, 'ok');
       app.pendingRequest = null;
       break;
-    case 'error':
+    case 'error': {
       ui.log(e.reason, 'err');
+      const { texto, accion } = explicarError(e.error ?? app.lastError, e.reason);
+      app.lastError = null;
+      ui.setValue('txt-error', texto);
+      ui.setValue('txt-error-accion', accion);
+      $('caja-error').hidden = false;
+      ui.log(`Motivo: ${texto} ${accion}`, 'err');
       break;
+    }
     default:
   }
 });
+
+/**
+ * Traduce la causa de un ERROR a algo accionable. Los textos salen del contrato real del backend
+ * (operaciones.py): sin ESP, la API entrega el comando solo a observadores con ?recibir_comandos=1;
+ * si no hay ninguno responde 409 "No hay un dispositivo WebSocket conectado".
+ */
+function explicarError(err, reason = '') {
+  const st = err?.status;
+  const det = String(err?.detail ?? err?.message ?? '');
+  if (err?.kind === 'network' || err?.kind === 'timeout' || /pérdida de red|API no disponible/.test(reason)) {
+    return { texto: 'La API no respondió (red del teléfono o instancia EC2).', accion: 'Revisa la conexión; no se puede afirmar que DETENER llegó. Luego usa Rearme manual.' };
+  }
+  if (st === 409 && /dispositivo WebSocket/i.test(det)) {
+    return {
+      texto: 'La API no tuvo a quién entregar el comando: no hay ESP conectado ni un observador con recibir_comandos=1.',
+      accion: 'Probablemente se cerró el WebSocket de Postman. Reconéctalo con un ticket nuevo y …?ticket=…&recibir_comandos=1, después Rearme manual.'
+    };
+  }
+  if (st === 409) return { texto: `La API rechazó la orden (409): ${det}`, accion: 'Espera a que termine la orden anterior y usa Rearme manual.' };
+  if (st === 401) return { texto: 'La sesión venció o fue cerrada (401).', accion: 'Inicia sesión otra vez y usa Rearme manual.' };
+  if (st === 403) return { texto: `La cuenta no tiene permiso para ese comando o unidad (403): ${det}`, accion: 'Usa otra cuenta o evita ese comando; luego Rearme manual.' };
+  if (st === 404) return { texto: 'La unidad o el comando no existen para esta cuenta (404).', accion: 'Elige otra unidad y usa Rearme manual.' };
+  if (st === 504) return { texto: 'El ESP está conectado pero no confirmó el comando (504).', accion: 'Revisa el dispositivo; luego Rearme manual.' };
+  if (/WSS desconectado/.test(reason)) {
+    return { texto: `Se cayó el WebSocket de ESTA app (${reason.replace(/^WSS desconectado\s*/, '')}).`, accion: 'Sin él no hay evento verificable. Espera a que el indicador WSS vuelva a Conectado y usa Rearme manual.' };
+  }
+  return { texto: reason || det || 'error desconocido', accion: 'Revisa la consola y usa Rearme manual.' };
+}
 
 function modeSuffix() { return controller.getState().mode === STATES.LOCAL ? ' · simulado (sin red)' : ''; }
 function latencia() { return app.pendingRequest ? ` · ${Math.round(performance.now() - app.pendingRequest.at)} ms` : ''; }
@@ -415,7 +451,10 @@ btnHold.addEventListener('blur', () => soltar('habilitación perdió el foco'));
 window.addEventListener('blur', () => soltar('ventana sin foco'));
 
 $('btn-rearmar').addEventListener('click', () => {
-  if (controller.reset()) ui.log('Rearme manual: control DESARMADO. Vuelve a mantener la habilitación para continuar.', 'ok');
+  if (controller.reset()) {
+    $('caja-error').hidden = true;
+    ui.log('Rearme manual: control DESARMADO (los WebSockets no se tocan). Vuelve a mantener la habilitación.', 'ok');
+  }
 });
 
 $('chk-local').addEventListener('change', () => {

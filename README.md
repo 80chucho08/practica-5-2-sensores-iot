@@ -59,7 +59,7 @@ practica-5-2-sensores-iot/
 | Recurso | Valor |
 |---|---|
 | API HTTPS | `https://vehiculo-iot-itp.duckdns.org` · Swagger en `/docs` |
-| WSS | `wss://vehiculo-iot-itp.duckdns.org/ws/vehiculos/{id}?ticket=…` (ticket de un solo uso) |
+| WSS | `wss://vehiculo-iot-itp.duckdns.org/ws/vehiculos/{id}?ticket=…` (ticket de un solo uso; Postman añade `&recibir_comandos=1`) |
 | Autenticación | `POST /api/auth/login {email,password}` → Bearer (30 min, renovable) en `sessionStorage` |
 | Unidad | No es fija: `GET /api/mis-vehiculos` (comprador/invitado) o `GET /api/vehiculos` (admin) |
 | Catálogo | `GET /api/vehiculos/{id}/comandos` → `{comandos:[{id_comando, codigo, nombre, tipo, activo}]}` |

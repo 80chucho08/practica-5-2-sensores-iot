@@ -141,6 +141,11 @@ body {
 .btn-stop { min-height: 92px; min-width: 32%; letter-spacing: 0.05em; border: 2px solid #fff; }
 body.holding { user-select: none; -webkit-user-select: none; }
 
+.error-box {
+  background: rgba(255, 77, 94, 0.12); border: 1px solid var(--danger); border-radius: 0.6rem;
+  padding: 0.5rem 0.65rem; margin-bottom: 0.5rem; font-size: 0.85rem;
+}
+
 .console {
   list-style: none; padding: 0.4rem; margin: 0; max-height: 260px; overflow-y: auto;
   background: #0a0f14; border: 1px solid var(--panel-border); border-radius: 0.5rem;
