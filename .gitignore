@@ -1,0 +1,16 @@
+# Secretos y credenciales: nunca al repositorio
+.env
+.env.*
+*.local.txt
+*.pem
+*.key
+cuentas*.txt
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+node_modules/
+__pycache__/
+
