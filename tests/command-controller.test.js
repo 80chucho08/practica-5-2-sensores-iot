@@ -210,3 +210,14 @@ test('botón táctil (toggle): solo armado y sin movimiento activo', async () =>
   assert.equal(c.press('AVANZAR'), false); // los movimientos no son botones
   assert.deepEqual(sender.calls, ['LUZ', 'AVANZAR']);
 });
+
+test('regresión: un gesto fuera del catálogo se ignora (sin ERROR) y detiene el movimiento previo', async () => {
+  const { c, sender, events, feed } = setup();
+  sender.supports = (s) => s !== 'RETROCEDER';
+  c.start(STATES.ARMADO); feed(N);
+  feed(M('AVANZAR')); await tick();
+  feed(M('RETROCEDER')); await tick();
+  assert.deepEqual(sender.calls, ['AVANZAR', 'DETENER']);
+  assert.equal(c.getState().mode, STATES.ARMADO);
+  assert.ok(events.some((e) => e.type === 'ignored' && e.symbol === 'RETROCEDER'));
+});

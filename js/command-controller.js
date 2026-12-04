@@ -64,6 +64,8 @@ export function createCommandController({
   const armed = () => mode === STATES.LOCAL || mode === STATES.ARMADO;
   const state = () => (mode === STATES.ARMADO && (inFlight || stopPromise) ? STATES.ENVIANDO : mode);
   const emitState = (reason = '') => emit('state', { state: state(), mode, activeSymbol, latched, pulse: pulse?.symbol ?? null, reason });
+  // Un símbolo fuera del catálogo real de la unidad se ignora (no es un fallo de comunicación).
+  const supported = (symbol) => typeof activeSender?.supports !== 'function' || activeSender.supports(symbol);
   const resetCandidate = () => { cand = { key: null, since: 0, handled: false, data: null }; lastStableKey = null; };
 
   function clearPulse() {
@@ -159,6 +161,7 @@ export function createCommandController({
     if (shake?.event?.type === 'SHAKE') {
       const symbol = shake.event.symbol;
       if (!symbols[symbol]) return true;
+      if (!supported(symbol)) { latched = true; emit('ignored', { symbol, reason: 'no está en el catálogo de la unidad (gesto deshabilitado)' }); return true; }
       if (latched || inFlight || stopPromise || pulse) {
         emit('ignored', { symbol, reason: latched ? 'sacudida sin neutral previa' : 'hay una orden en curso' });
         return true;
@@ -221,6 +224,12 @@ export function createCommandController({
       case 'MOVE': {
         if (cand.handled || latched || inFlight || stopPromise || !activeSender) return;
         if (candidate.symbol === activeSymbol) { cand.handled = true; return; } // duplicado: no se reenvía
+        if (!supported(candidate.symbol)) {
+          cand.handled = true;
+          emit('ignored', { symbol: candidate.symbol, reason: 'no está en el catálogo de la unidad (gesto deshabilitado)' });
+          if (activeSymbol) stopInternal(`${candidate.symbol} no disponible`, { latch: false });
+          return;
+        }
         if (activeSymbol && config.stopBetweenDirections) { stopInternal(`cambio de dirección a ${candidate.symbol}`, { latch: false }); return; }
         cand.handled = true;
         dispatch(candidate.symbol);
@@ -256,6 +265,7 @@ export function createCommandController({
     press(symbol) {
       const def = symbols[symbol];
       if (!def || def.tipo !== 'toggle') return false;
+      if (!supported(symbol)) { emit('ignored', { symbol, reason: 'no está en el catálogo de la unidad' }); return false; }
       if (!armed()) { emit('ignored', { symbol, reason: 'mantén presionada la habilitación' }); return false; }
       if (activeSymbol || inFlight || stopPromise || pulse) { emit('ignored', { symbol, reason: 'hay un movimiento u orden en curso' }); return false; }
       emit('gesture', { kind: 'TOUCH', symbol });

@@ -31,6 +31,8 @@ export function mapSymbolsToCatalog(symbols, catalog) {
 export function createRestSender({ execute, stop, catalogMap }) {
   return {
     kind: 'rest',
+    /** ¿La unidad tiene este símbolo en su catálogo real? (el controlador no envía lo que no existe) */
+    supports(symbol) { return Boolean(catalogMap[symbol]); },
     async send(symbol) {
       const entry = catalogMap[symbol];
       if (!entry) throw new Error(`${symbol} no está en el catálogo real de la unidad`);
